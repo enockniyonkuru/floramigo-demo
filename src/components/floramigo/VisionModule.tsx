@@ -36,17 +36,28 @@ export default function VisionModule({ myPlants }: VisionModuleProps) {
         ? `User's plants: ${myPlants.map(p => `${p.name} (${p.type})`).join(", ")}`
         : "User hasn't specified their plants"
 
-      const prompt = window.spark.llmPrompt`You are Floramigo's plant vision assistant. The user has uploaded a photo of their plant for analysis.
+      const prompt = window.spark.llmPrompt`You are Floramigo's plant vision assistant. The user has uploaded an image for analysis.
 
 Context: ${plantContext}
 
-Since you cannot see the actual image, provide helpful general guidance that covers:
-1. Common visual health indicators to look for (leaf color, spots, drooping, etc.)
-2. What healthy vs unhealthy signs look like
-3. General care tips based on what the user might observe
-4. Encourage them to describe what they see for more specific advice
+The user uploaded an image (base64 encoded). First, determine if this appears to be a plant or plant-related image based on the image data provided below.
 
-Keep your response friendly, helpful, and around 3-4 sentences. End with a question asking what they observe in their plant.`
+Image data: ${image}
+
+IMPORTANT INSTRUCTIONS:
+1. If you can identify that this IS a plant or plant-related image:
+   - Analyze the plant's health based on visible characteristics
+   - Comment on leaf color, condition, any spots or damage you see
+   - Provide specific care recommendations based on your observations
+   - If you can identify the plant species, mention it
+
+2. If this is NOT a plant (e.g., a person, object, animal, food, scenery without plants, etc.):
+   - Politely let the user know that this doesn't appear to be a plant
+   - Gently remind them that Floramigo specializes in plant care
+   - Encourage them to upload a photo of their plant for helpful analysis
+   - Keep your response friendly and brief (2-3 sentences)
+
+Keep your response conversational and helpful. Use plant emojis 🌿🌱 only when discussing actual plants.`
 
       const response = await window.spark.llm(prompt, "gpt-4o")
       setAnalysis(response)
