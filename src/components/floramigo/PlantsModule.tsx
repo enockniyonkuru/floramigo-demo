@@ -4,8 +4,9 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Plus, Check, MagnifyingGlass, X } from "@phosphor-icons/react"
-import { Plant, plants, searchPlants } from "@/lib/plants"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Plus, Check, MagnifyingGlass, X, Drop, Calendar, Leaf } from "@phosphor-icons/react"
+import { Plant, plants, searchPlants, getDifficultyColor } from "@/lib/plants"
 
 interface PlantsModuleProps {
   myPlants: Plant[]
@@ -16,6 +17,7 @@ interface PlantsModuleProps {
 
 export default function PlantsModule({ myPlants, onAddPlant, onRemovePlant, onSelectPlant }: PlantsModuleProps) {
   const [search, setSearch] = useState("")
+  const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null)
   const filtered = search ? searchPlants(search) : plants
 
   const isOwned = (id: string) => myPlants.some(p => p.id === id)
@@ -61,20 +63,32 @@ export default function PlantsModule({ myPlants, onAddPlant, onRemovePlant, onSe
           <ScrollArea className="h-[400px] pr-4">
             <div className="grid gap-3">
               {filtered.map(plant => (
-                <div key={plant.id} className="flex items-center gap-4 p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors">
+                <div 
+                  key={plant.id} 
+                  className="flex items-center gap-4 p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors cursor-pointer"
+                  onClick={() => setSelectedPlant(plant)}
+                >
                   <div className="text-3xl">{plant.image}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium">{plant.name}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-medium">{plant.name}</p>
+                      <Badge className={`text-xs ${getDifficultyColor(plant.difficulty)}`}>
+                        {plant.difficulty}
+                      </Badge>
+                    </div>
                     <p className="text-sm text-muted-foreground">{plant.type} • {plant.light}</p>
                     <div className="flex gap-2 mt-1 flex-wrap">
-                      <Badge variant="outline" className="text-xs">💧 {plant.moisture.min}-{plant.moisture.max}%</Badge>
+                      <Badge variant="outline" className="text-xs">
+                        <Drop weight="fill" className="w-3 h-3 mr-1 text-blue-500" />
+                        {plant.watering.frequency}
+                      </Badge>
                       <Badge variant="outline" className="text-xs">🌡️ {plant.temperature.min}-{plant.temperature.max}°F</Badge>
                     </div>
                   </div>
                   <Button
                     size="sm"
                     variant={isOwned(plant.id) ? "secondary" : "default"}
-                    onClick={() => isOwned(plant.id) ? onRemovePlant(plant.id) : onAddPlant(plant)}
+                    onClick={(e) => { e.stopPropagation(); isOwned(plant.id) ? onRemovePlant(plant.id) : onAddPlant(plant) }}
                   >
                     {isOwned(plant.id) ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   </Button>
@@ -84,6 +98,87 @@ export default function PlantsModule({ myPlants, onAddPlant, onRemovePlant, onSe
           </ScrollArea>
         </CardContent>
       </Card>
+
+      <Dialog open={!!selectedPlant} onOpenChange={() => setSelectedPlant(null)}>
+        {selectedPlant && (
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-3 font-display">
+                <span className="text-4xl">{selectedPlant.image}</span>
+                <div>
+                  <p>{selectedPlant.name}</p>
+                  <p className="text-sm font-normal text-muted-foreground">{selectedPlant.type}</p>
+                </div>
+              </DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Leaf weight="fill" className="w-5 h-5 text-primary" />
+                <span className="font-medium">Care Difficulty:</span>
+                <Badge className={getDifficultyColor(selectedPlant.difficulty)}>
+                  {selectedPlant.difficulty}
+                </Badge>
+              </div>
+
+              <div className="bg-muted/50 rounded-lg p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Calendar weight="fill" className="w-5 h-5 text-primary" />
+                  <span className="font-medium">Watering Schedule</span>
+                </div>
+                <div className="pl-7 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Drop weight="fill" className="w-4 h-4 text-blue-500" />
+                    <span className="text-sm">{selectedPlant.watering.frequency}</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    ❄️ {selectedPlant.watering.seasonalNotes}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="bg-muted/50 rounded-lg p-3">
+                  <p className="text-muted-foreground mb-1">💧 Moisture</p>
+                  <p className="font-medium">{selectedPlant.moisture.min}-{selectedPlant.moisture.max}%</p>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-3">
+                  <p className="text-muted-foreground mb-1">🌡️ Temperature</p>
+                  <p className="font-medium">{selectedPlant.temperature.min}-{selectedPlant.temperature.max}°F</p>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-3">
+                  <p className="text-muted-foreground mb-1">💨 Humidity</p>
+                  <p className="font-medium">{selectedPlant.humidity.min}-{selectedPlant.humidity.max}%</p>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-3">
+                  <p className="text-muted-foreground mb-1">☀️ Light</p>
+                  <p className="font-medium text-xs">{selectedPlant.light}</p>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-sm font-medium mb-2">⚠️ Common Issues</p>
+                <div className="flex flex-wrap gap-1">
+                  {selectedPlant.issues.map(issue => (
+                    <Badge key={issue} variant="outline" className="text-xs">{issue}</Badge>
+                  ))}
+                </div>
+              </div>
+
+              <Button 
+                className="w-full"
+                variant={isOwned(selectedPlant.id) ? "secondary" : "default"}
+                onClick={() => {
+                  isOwned(selectedPlant.id) ? onRemovePlant(selectedPlant.id) : onAddPlant(selectedPlant)
+                  setSelectedPlant(null)
+                }}
+              >
+                {isOwned(selectedPlant.id) ? "Remove from My Plants" : "Add to My Plants"}
+              </Button>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   )
 }

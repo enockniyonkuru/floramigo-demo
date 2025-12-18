@@ -20,11 +20,11 @@ A smart plant companion that combines plant care intelligence, emotional wellnes
 - **Success criteria**: Responses reference specific plant care parameters; feels natural and helpful
 
 ### 2. Plant Database Browser
-- **Functionality**: Searchable catalog of 100+ indoor plants with care profiles
-- **Purpose**: Authoritative reference for plant care thresholds and common issues
+- **Functionality**: Searchable catalog of 100+ indoor plants with care profiles, difficulty ratings, and watering schedules
+- **Purpose**: Authoritative reference for plant care thresholds, difficulty assessment, and watering recommendations
 - **Trigger**: User navigates to Plants tab or searches
-- **Progression**: View plant grid → Click plant card → See detailed care profile → Add to "My Plants"
-- **Success criteria**: Fast search, comprehensive care data, easy to scan
+- **Progression**: View plant grid → See difficulty badges and watering frequency → Click plant card → See detailed care profile with full watering schedule → Add to "My Plants"
+- **Success criteria**: Fast search, comprehensive care data with difficulty ratings (Easy/Moderate/Challenging/Expert) and watering schedules, easy to scan
 
 ### 3. Live Sensor Dashboard
 - **Functionality**: Real-time display of plant health metrics (moisture, light, temp, humidity)
