@@ -80,9 +80,9 @@ export default function PlantsModule({ myPlants, onAddPlant, onRemovePlant, onSe
                     <div className="flex gap-2 mt-1 flex-wrap">
                       <Badge variant="outline" className="text-xs">
                         <Drop weight="fill" className="w-3 h-3 mr-1 text-blue-500" />
-                        {plant.watering.frequency}
+                        {plant.watering?.frequency || "Check moisture"}
                       </Badge>
-                      <Badge variant="outline" className="text-xs">🌡️ {plant.temperature.min}-{plant.temperature.max}°F</Badge>
+                      <Badge variant="outline" className="text-xs">🌡️ {plant.temperature?.min || 60}-{plant.temperature?.max || 80}°F</Badge>
                     </div>
                   </div>
                   <Button
@@ -129,10 +129,10 @@ export default function PlantsModule({ myPlants, onAddPlant, onRemovePlant, onSe
                 <div className="pl-7 space-y-2">
                   <div className="flex items-center gap-2">
                     <Drop weight="fill" className="w-4 h-4 text-blue-500" />
-                    <span className="text-sm">{selectedPlant.watering.frequency}</span>
+                    <span className="text-sm">{selectedPlant.watering?.frequency || "Check soil moisture"}</span>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    ❄️ {selectedPlant.watering.seasonalNotes}
+                    ❄️ {selectedPlant.watering?.seasonalNotes || "Reduce watering in winter"}
                   </p>
                 </div>
               </div>
@@ -140,26 +140,26 @@ export default function PlantsModule({ myPlants, onAddPlant, onRemovePlant, onSe
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="bg-muted/50 rounded-lg p-3">
                   <p className="text-muted-foreground mb-1">💧 Moisture</p>
-                  <p className="font-medium">{selectedPlant.moisture.min}-{selectedPlant.moisture.max}%</p>
+                  <p className="font-medium">{selectedPlant.moisture?.min || 30}-{selectedPlant.moisture?.max || 60}%</p>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-3">
                   <p className="text-muted-foreground mb-1">🌡️ Temperature</p>
-                  <p className="font-medium">{selectedPlant.temperature.min}-{selectedPlant.temperature.max}°F</p>
+                  <p className="font-medium">{selectedPlant.temperature?.min || 60}-{selectedPlant.temperature?.max || 80}°F</p>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-3">
                   <p className="text-muted-foreground mb-1">💨 Humidity</p>
-                  <p className="font-medium">{selectedPlant.humidity.min}-{selectedPlant.humidity.max}%</p>
+                  <p className="font-medium">{selectedPlant.humidity?.min || 40}-{selectedPlant.humidity?.max || 60}%</p>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-3">
                   <p className="text-muted-foreground mb-1">☀️ Light</p>
-                  <p className="font-medium text-xs">{selectedPlant.light}</p>
+                  <p className="font-medium text-xs">{selectedPlant.light || "Medium"}</p>
                 </div>
               </div>
 
               <div>
                 <p className="text-sm font-medium mb-2">⚠️ Common Issues</p>
                 <div className="flex flex-wrap gap-1">
-                  {selectedPlant.issues.map(issue => (
+                  {(selectedPlant.issues || []).map(issue => (
                     <Badge key={issue} variant="outline" className="text-xs">{issue}</Badge>
                   ))}
                 </div>

@@ -120,9 +120,9 @@ export default function ChatModule({ myPlants, selectedPlant }: ChatModuleProps)
 
     try {
       const plantContext = selectedPlant 
-        ? `The user's selected plant is: ${selectedPlant.name} (${selectedPlant.type}). Care needs: moisture ${selectedPlant.moisture.min}-${selectedPlant.moisture.max}%, light: ${selectedPlant.light}, temp: ${selectedPlant.temperature.min}-${selectedPlant.temperature.max}°F. Common issues: ${selectedPlant.issues.join(", ")}. Difficulty: ${selectedPlant.difficulty}. Watering: ${selectedPlant.watering.frequency}.`
+        ? `The user's selected plant is: ${selectedPlant.name} (${selectedPlant.type}). Care needs: moisture ${selectedPlant.moisture?.min || 30}-${selectedPlant.moisture?.max || 60}%, light: ${selectedPlant.light || "Medium"}, temp: ${selectedPlant.temperature?.min || 60}-${selectedPlant.temperature?.max || 80}°F. Common issues: ${selectedPlant.issues?.join(", ") || "None specified"}. Difficulty: ${selectedPlant.difficulty || "Moderate"}. Watering: ${selectedPlant.watering?.frequency || "Weekly"}.`
         : myPlants.length > 0
-        ? `User's plants: ${myPlants.map(p => `${p.name} (difficulty: ${p.difficulty})`).join(", ")}.`
+        ? `User's plants: ${myPlants.map(p => `${p.name} (difficulty: ${p.difficulty || "Unknown"})`).join(", ")}.`
         : "User hasn't added any plants yet."
 
       const allPlantsInfo = plants.slice(0, 10).map(p => `${p.name}: ${p.type}, moisture ${p.moisture.min}-${p.moisture.max}%, difficulty ${p.difficulty}`).join("; ")

@@ -29,9 +29,9 @@ export default function SensorsModule({ myPlants, selectedPlant, onSelectPlant }
   }
 
   const plant = selectedPlant || myPlants[0]
-  const moistureStatus = getSensorStatus(sensorData.moisture, plant.moisture.min, plant.moisture.max)
-  const tempStatus = getSensorStatus(sensorData.temperature, plant.temperature.min, plant.temperature.max)
-  const humidityStatus = getSensorStatus(sensorData.humidity, plant.humidity.min, plant.humidity.max)
+  const moistureStatus = getSensorStatus(sensorData.moisture, plant.moisture?.min || 30, plant.moisture?.max || 60)
+  const tempStatus = getSensorStatus(sensorData.temperature, plant.temperature?.min || 60, plant.temperature?.max || 80)
+  const humidityStatus = getSensorStatus(sensorData.humidity, plant.humidity?.min || 40, plant.humidity?.max || 60)
   const lightStatus = sensorData.light > 30 ? "good" : sensorData.light > 15 ? "warning" : "critical"
 
   const statusColor = (s: string) => s === "good" ? "bg-primary" : s === "warning" ? "bg-yellow-500" : "bg-destructive"

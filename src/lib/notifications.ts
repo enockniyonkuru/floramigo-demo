@@ -11,7 +11,7 @@ export interface WateringReminder {
 
 export function calculateNextWatering(plant: Plant): Date {
   const now = new Date()
-  const frequency = plant.watering.frequency.toLowerCase()
+  const frequency = plant.watering?.frequency?.toLowerCase() || "weekly"
   
   let daysToAdd = 7
   if (frequency.includes("2-3 weeks")) daysToAdd = 14
@@ -23,11 +23,12 @@ export function calculateNextWatering(plant: Plant): Date {
 }
 
 export function generateWateringMessage(plant: Plant): string {
+  const frequency = plant.watering?.frequency || "regularly"
   const messages = [
     `Time to water your ${plant.name}! 💧`,
     `Your ${plant.name} is thirsty! Give it some love.`,
     `${plant.name} reminder: Check the soil moisture today.`,
-    `Don't forget your ${plant.name}! ${plant.watering.frequency}.`,
+    `Don't forget your ${plant.name}! Water ${frequency}.`,
     `🌱 ${plant.name} care check: Is it time for water?`
   ]
   return messages[Math.floor(Math.random() * messages.length)]

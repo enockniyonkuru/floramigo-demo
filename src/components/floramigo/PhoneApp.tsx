@@ -246,7 +246,7 @@ export default function PhoneApp({ myPlants, selectedPlant, sensorData, onSelect
                 <Calendar className="w-4 h-4 text-primary" />
                 <div>
                   <p className="text-xs font-medium">Watering Schedule</p>
-                  <p className="text-[10px] text-muted-foreground">{plant.watering.frequency}</p>
+                  <p className="text-[10px] text-muted-foreground">{plant.watering?.frequency || "Check soil moisture"}</p>
                 </div>
               </div>
               <Button 

@@ -13,9 +13,9 @@ export default function LCDDisplay({ plant, sensorData, className = "" }: LCDDis
   const getPlantMood = () => {
     if (!plant) return { icon: SmileyMeh, mood: "waiting", color: "text-gray-400" }
     
-    const moistureOk = sensorData.moisture >= plant.moisture.min && sensorData.moisture <= plant.moisture.max
-    const tempOk = sensorData.temperature >= plant.temperature.min && sensorData.temperature <= plant.temperature.max
-    const humidityOk = sensorData.humidity >= plant.humidity.min && sensorData.humidity <= plant.humidity.max
+    const moistureOk = sensorData.moisture >= (plant.moisture?.min || 30) && sensorData.moisture <= (plant.moisture?.max || 60)
+    const tempOk = sensorData.temperature >= (plant.temperature?.min || 60) && sensorData.temperature <= (plant.temperature?.max || 80)
+    const humidityOk = sensorData.humidity >= (plant.humidity?.min || 40) && sensorData.humidity <= (plant.humidity?.max || 60)
     
     const score = [moistureOk, tempOk, humidityOk].filter(Boolean).length
     
@@ -35,11 +35,11 @@ export default function LCDDisplay({ plant, sensorData, className = "" }: LCDDis
   const getStatusMessage = () => {
     if (!plant) return "Add a plant to start!"
     
-    if (sensorData.moisture < plant.moisture.min) return "I'm thirsty! 💧"
-    if (sensorData.moisture > plant.moisture.max) return "Too much water!"
-    if (sensorData.temperature < plant.temperature.min) return "Brrr... cold! ❄️"
-    if (sensorData.temperature > plant.temperature.max) return "Too hot! 🔥"
-    if (sensorData.humidity < plant.humidity.min) return "Need humidity"
+    if (sensorData.moisture < (plant.moisture?.min || 30)) return "I'm thirsty! 💧"
+    if (sensorData.moisture > (plant.moisture?.max || 60)) return "Too much water!"
+    if (sensorData.temperature < (plant.temperature?.min || 60)) return "Brrr... cold! ❄️"
+    if (sensorData.temperature > (plant.temperature?.max || 80)) return "Too hot! 🔥"
+    if (sensorData.humidity < (plant.humidity?.min || 40)) return "Need humidity"
     
     return "I'm happy! 🌱"
   }
