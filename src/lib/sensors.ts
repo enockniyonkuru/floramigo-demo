@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { Plant } from "./plants"
+import sensorDataJson from "./sensorData.json"
 
 export interface SensorData {
   moisture: number
@@ -9,13 +10,59 @@ export interface SensorData {
   timestamp: Date
 }
 
+export interface DeviceSensorData {
+  deviceId: string
+  plantId: string
+  plantName: string
+  location: string
+  lastUpdated: string
+  sensors: {
+    moisture: number
+    light: number
+    temperature: number
+    humidity: number
+  }
+  battery: number
+  wifiStrength: number
+  status: "online" | "offline"
+}
+
+export interface SensorDataFile {
+  devices: DeviceSensorData[]
+  updateIntervalSeconds: number
+  apiEndpoint: string
+  schemaVersion: string
+}
+
+export function loadSensorDataFromFile(): SensorDataFile {
+  return sensorDataJson as SensorDataFile
+}
+
+export function getDeviceSensorData(plantId: string): DeviceSensorData | undefined {
+  const data = loadSensorDataFromFile()
+  return data.devices.find(d => d.plantId === plantId)
+}
+
 export function useSensorSimulation(plant: Plant | null): SensorData {
-  const [data, setData] = useState<SensorData>({
-    moisture: 45,
-    light: 60,
-    temperature: 72,
-    humidity: 50,
-    timestamp: new Date()
+  const deviceData = plant ? getDeviceSensorData(plant.id) : undefined
+  
+  const [data, setData] = useState<SensorData>(() => {
+    if (deviceData) {
+      return {
+        moisture: deviceData.sensors.moisture,
+        light: deviceData.sensors.light,
+        temperature: deviceData.sensors.temperature,
+        humidity: deviceData.sensors.humidity,
+        timestamp: new Date(deviceData.lastUpdated)
+      }
+    }
+    return {
+      moisture: 45,
+      light: 60,
+      temperature: 72,
+      humidity: 50,
+      timestamp: new Date()
+    }
   })
 
   useEffect(() => {
@@ -48,4 +95,23 @@ export function getSensorAdvice(sensor: string, status: "good" | "warning" | "cr
   if (sensor === "temperature" && value < 60) return "Too cold for most plants"
   if (sensor === "humidity" && value < 40) return "Consider misting or a humidifier"
   return `${sensor} needs attention`
+}
+
+export function formatSensorDataForExport(data: SensorData, plantId: string, plantName: string): DeviceSensorData {
+  return {
+    deviceId: `pot-${Date.now()}`,
+    plantId,
+    plantName,
+    location: "Home",
+    lastUpdated: data.timestamp.toISOString(),
+    sensors: {
+      moisture: Math.round(data.moisture),
+      light: Math.round(data.light),
+      temperature: Math.round(data.temperature),
+      humidity: Math.round(data.humidity)
+    },
+    battery: 100,
+    wifiStrength: -40,
+    status: "online"
+  }
 }

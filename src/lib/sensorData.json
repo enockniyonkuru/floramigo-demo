@@ -1,0 +1,55 @@
+{
+  "devices": [
+    {
+      "deviceId": "pot-001",
+      "plantId": "snake-plant",
+      "plantName": "Snake Plant",
+      "location": "Living Room",
+      "lastUpdated": "2024-01-15T14:30:00Z",
+      "sensors": {
+        "moisture": 35,
+        "light": 45,
+        "temperature": 72,
+        "humidity": 48
+      },
+      "battery": 85,
+      "wifiStrength": -45,
+      "status": "online"
+    },
+    {
+      "deviceId": "pot-002",
+      "plantId": "pothos",
+      "plantName": "Pothos",
+      "location": "Bedroom",
+      "lastUpdated": "2024-01-15T14:29:00Z",
+      "sensors": {
+        "moisture": 52,
+        "light": 30,
+        "temperature": 70,
+        "humidity": 55
+      },
+      "battery": 92,
+      "wifiStrength": -52,
+      "status": "online"
+    },
+    {
+      "deviceId": "pot-003",
+      "plantId": "monstera",
+      "plantName": "Monstera Deliciosa",
+      "location": "Office",
+      "lastUpdated": "2024-01-15T14:28:00Z",
+      "sensors": {
+        "moisture": 48,
+        "light": 65,
+        "temperature": 74,
+        "humidity": 60
+      },
+      "battery": 78,
+      "wifiStrength": -38,
+      "status": "online"
+    }
+  ],
+  "updateIntervalSeconds": 30,
+  "apiEndpoint": "/api/sensors",
+  "schemaVersion": "1.0"
+}

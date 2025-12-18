@@ -32,11 +32,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-background bg-leaf-pattern">
       <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-4">
           <img 
             src={floramigoLogo} 
             alt="Floramigo" 
-            className="h-12 w-auto animate-float"
+            className="h-16 w-auto animate-float"
           />
           <p className="text-sm text-muted-foreground hidden sm:block">Your smart plant companion</p>
         </div>
