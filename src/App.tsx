@@ -68,7 +68,7 @@ export default function App() {
           </TabsList>
 
           <TabsContent value="chat">
-            <ChatModule myPlants={myPlants || []} selectedPlant={selectedPlant} />
+            <ChatModule myPlants={myPlants || []} selectedPlant={selectedPlant} onNavigate={setActiveTab} />
           </TabsContent>
           <TabsContent value="plants">
             <PlantsModule myPlants={myPlants || []} onAddPlant={handleAddPlant} onRemovePlant={handleRemovePlant} onSelectPlant={setSelectedPlant} />

@@ -19,6 +19,19 @@ A smart plant companion that combines plant care intelligence, emotional wellnes
 - **Progression**: User speaks/types question → Speech-to-text (if voice) → AI retrieves plant data → Generates response → Text-to-speech output
 - **Success criteria**: Seamless voice conversation; responses reference specific plant care parameters; natural and helpful
 
+### 1.5. Hands-Free Voice Commands
+- **Functionality**: Wake word detection ("Hey Floramigo") enables continuous listening mode for hands-free operation with voice commands for navigation and control
+- **Purpose**: Enables completely hands-free plant care interaction while gardening or when hands are dirty
+- **Trigger**: User toggles hands-free mode and says "Hey Floramigo" to activate listening
+- **Progression**: Enable hands-free mode → System listens passively → User says wake word → System acknowledges → User speaks command or question → System responds and stays awake for 10 seconds → Returns to passive listening
+- **Success criteria**: Reliable wake word detection; voice commands navigate between tabs; maintains conversational context; clear visual/audio feedback for listening states
+- **Voice Commands Supported**:
+  - "Go to chat/plants/monitor/wellness/vision" - Navigation
+  - "Help" / "What can you do" - Show available commands  
+  - "Mute" / "Unmute" - Control voice responses
+  - "Stop" - Stop listening and speaking
+  - Any other speech treated as chat message
+
 ### 2. Plant Database Browser
 - **Functionality**: Searchable catalog of 100 indoor plants with care profiles, difficulty ratings, and watering schedules
 - **Purpose**: Authoritative reference for plant care thresholds, difficulty assessment, and watering recommendations
@@ -105,10 +118,12 @@ Typography should feel organic yet modern - readable for care instructions while
 ## Animations
 Animations should feel organic and growth-inspired - subtle breathing effects, gentle fades, and smooth transitions that mirror the patience of plant care.
 
-- **Voice waveform**: Animated bars during listening
+- **Voice waveform**: Animated bars during listening with staggered delays
+- **Hands-free indicator**: Pulsing headset icon when in passive listening; active bars when awake
 - **Logo float**: Gentle up-down motion
 - **Message fade-in**: Slide up animation for chat messages
 - **LCD pulse**: Subtle dot animation for status
+- **Help panel**: Smooth height transition for voice commands guide
 
 ## Component Selection
 - **Components**: 
