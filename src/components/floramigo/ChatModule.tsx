@@ -79,7 +79,7 @@ export default function ChatModule({ myPlants, selectedPlant, onNavigate }: Chat
 
       const allPlantsInfo = plants.slice(0, 10).map(p => `${p.name}: ${p.type}, moisture ${p.moisture.min}-${p.moisture.max}%, difficulty ${p.difficulty}`).join("; ")
 
-      const prompt = window.spark.llmPrompt`You are Floramigo, a friendly and knowledgeable plant care assistant similar to Alexa but specialized in plants. You combine plant expertise with emotional support.
+      const prompt = `You are Floramigo, a friendly and knowledgeable plant care assistant similar to Alexa but specialized in plants. You combine plant expertise with emotional support.
 
 Context: ${plantContext}
 Plant database sample: ${allPlantsInfo}

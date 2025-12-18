@@ -2,7 +2,8 @@ import { useState, useRef } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Camera, Upload, SpinnerGap, Leaf } from "@phosphor-icons/react"
+import { Textarea } from "@/components/ui/textarea"
+import { Camera, Upload, SpinnerGap, Leaf, PaperPlaneTilt } from "@phosphor-icons/react"
 import { Plant } from "@/lib/plants"
 
 interface VisionModuleProps {
@@ -13,6 +14,7 @@ export default function VisionModule({ myPlants }: VisionModuleProps) {
   const [image, setImage] = useState<string | null>(null)
   const [analysis, setAnalysis] = useState<string | null>(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [description, setDescription] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -22,6 +24,7 @@ export default function VisionModule({ myPlants }: VisionModuleProps) {
       reader.onload = (event) => {
         setImage(event.target?.result as string)
         setAnalysis(null)
+        setDescription("")
       }
       reader.readAsDataURL(file)
     }
@@ -33,36 +36,43 @@ export default function VisionModule({ myPlants }: VisionModuleProps) {
 
     try {
       const plantContext = myPlants.length > 0 
-        ? `User's plants: ${myPlants.map(p => `${p.name} (${p.type})`).join(", ")}`
-        : "User hasn't specified their plants"
+        ? `User's plants in their collection: ${myPlants.map(p => `${p.name} (${p.type}, difficulty: ${p.difficulty})`).join(", ")}`
+        : "User hasn't added any plants to their collection yet"
 
-      const prompt = window.spark.llmPrompt`You are Floramigo's plant vision assistant. The user has uploaded an image for analysis.
+      const userObservations = description.trim() 
+        ? `User's observations about the image: "${description}"`
+        : "The user did not provide any description of what they see."
 
-Context: ${plantContext}
+      const prompt = `You are Floramigo's plant care assistant. A user has uploaded a photo of something and wants your help.
 
-The user uploaded an image (base64 encoded). First, determine if this appears to be a plant or plant-related image based on the image data provided below.
+Context about their plant collection: ${plantContext}
 
-Image data: ${image}
+${userObservations}
 
-IMPORTANT INSTRUCTIONS:
-1. If you can identify that this IS a plant or plant-related image:
-   - Analyze the plant's health based on visible characteristics
-   - Comment on leaf color, condition, any spots or damage you see
-   - Provide specific care recommendations based on your observations
-   - If you can identify the plant species, mention it
+Based on what the user has described (or if they haven't described anything, provide general guidance), please:
 
-2. If this is NOT a plant (e.g., a person, object, animal, food, scenery without plants, etc.):
-   - Politely let the user know that this doesn't appear to be a plant
-   - Gently remind them that Floramigo specializes in plant care
-   - Encourage them to upload a photo of their plant for helpful analysis
-   - Keep your response friendly and brief (2-3 sentences)
+1. If they described a plant or plant-related issue:
+   - Provide helpful plant health insights based on their description
+   - Give specific care recommendations
+   - If they mentioned symptoms like yellowing leaves, brown spots, wilting, etc., diagnose possible causes
+   - Suggest actionable next steps
 
-Keep your response conversational and helpful. Use plant emojis 🌿🌱 only when discussing actual plants.`
+2. If they haven't provided a description:
+   - Ask them to describe what they see in their plant photo
+   - Prompt them with helpful questions like: "What do the leaves look like?", "Any spots or discoloration?", "How does the soil feel?"
+   - Explain that describing the plant helps you give better advice
+
+3. If they described something that's clearly not a plant:
+   - Politely note that you specialize in plant care
+   - Encourage them to upload a plant photo instead
+   - Keep it friendly and brief
+
+Keep your response warm, conversational, and helpful. Use plant emojis 🌿🌱 when appropriate.`
 
       const response = await window.spark.llm(prompt, "gpt-4o")
       setAnalysis(response)
     } catch {
-      setAnalysis("I couldn't complete the analysis right now. Try describing what you see in your plant in the Chat tab, and I'll help diagnose any issues! 🌿")
+      setAnalysis("I couldn't complete the analysis right now. Try describing what you see in the Chat tab, and I'll help diagnose any issues! 🌿")
     } finally {
       setIsAnalyzing(false)
     }
@@ -76,7 +86,7 @@ Keep your response conversational and helpful. Use plant emojis 🌿🌱 only wh
             <Camera className="w-6 h-6 text-accent" weight="fill" />
             Plant Vision Analysis
           </CardTitle>
-          <p className="text-sm text-muted-foreground">Upload a photo of your plant for health insights</p>
+          <p className="text-sm text-muted-foreground">Upload a photo and describe what you see for personalized insights</p>
         </CardHeader>
         <CardContent className="space-y-4">
           <input
@@ -105,26 +115,41 @@ Keep your response conversational and helpful. Use plant emojis 🌿🌱 only wh
                   variant="secondary"
                   size="sm"
                   className="absolute top-2 right-2"
-                  onClick={() => { setImage(null); setAnalysis(null) }}
+                  onClick={() => { setImage(null); setAnalysis(null); setDescription("") }}
                 >
                   Change Photo
                 </Button>
               </div>
 
               {!analysis && (
-                <Button onClick={analyzeImage} disabled={isAnalyzing} className="w-full">
-                  {isAnalyzing ? (
-                    <>
-                      <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
-                      Analyzing...
-                    </>
-                  ) : (
-                    <>
-                      <Leaf className="w-4 h-4 mr-2" weight="fill" />
-                      Analyze Plant Health
-                    </>
-                  )}
-                </Button>
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <label htmlFor="plant-description" className="text-sm font-medium text-foreground">
+                      Describe what you see <span className="text-muted-foreground">(optional but helpful!)</span>
+                    </label>
+                    <Textarea
+                      id="plant-description"
+                      placeholder="E.g., 'My monstera has some yellow spots on the lower leaves' or 'The leaves are drooping and the soil feels dry'"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      className="min-h-[80px] resize-none"
+                    />
+                  </div>
+                  
+                  <Button onClick={analyzeImage} disabled={isAnalyzing} className="w-full">
+                    {isAnalyzing ? (
+                      <>
+                        <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
+                        Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <PaperPlaneTilt className="w-4 h-4 mr-2" weight="fill" />
+                        Get Plant Insights
+                      </>
+                    )}
+                  </Button>
+                </div>
               )}
             </div>
           )}
@@ -135,15 +160,36 @@ Keep your response conversational and helpful. Use plant emojis 🌿🌱 only wh
         <Card className="animate-in fade-in slide-in-from-bottom-4 duration-500 border-primary/30">
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="bg-primary/10 text-primary">AI Analysis</Badge>
+              <Badge variant="secondary" className="bg-primary/10 text-primary">
+                <Leaf className="w-3 h-3 mr-1" weight="fill" />
+                Plant Insights
+              </Badge>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             <p className="text-sm leading-relaxed whitespace-pre-wrap">{analysis}</p>
-            <p className="text-xs text-muted-foreground mt-4">💡 For more detailed help, describe what you see in the Chat tab!</p>
+            
+            <div className="pt-2 border-t border-border">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => { setAnalysis(null); setDescription("") }}
+                className="w-full"
+              >
+                Ask Another Question
+              </Button>
+            </div>
           </CardContent>
         </Card>
       )}
+
+      <Card className="bg-muted/30 border-dashed">
+        <CardContent className="pt-4">
+          <p className="text-xs text-muted-foreground text-center">
+            💡 <strong>Tip:</strong> The more details you provide about what you observe (leaf color, soil moisture, light conditions), the better advice Floramigo can give!
+          </p>
+        </CardContent>
+      </Card>
     </div>
   )
 }
