@@ -42,6 +42,16 @@ export function useVoiceCommands({
   const recognitionRef = useRef<SpeechRecognitionType | null>(null)
   const awakeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isListeningRef = useRef(false)
+  const isHandsFreeModeRef = useRef(false)
+  const isAwakeRef = useRef(false)
+
+  useEffect(() => {
+    isHandsFreeModeRef.current = isHandsFreeMode
+  }, [isHandsFreeMode])
+
+  useEffect(() => {
+    isAwakeRef.current = isAwake
+  }, [isAwake])
 
   const resetAwakeTimeout = useCallback(() => {
     if (awakeTimeoutRef.current) {
@@ -118,7 +128,7 @@ export function useVoiceCommands({
       
       const transcript = lastResult[0].transcript.trim()
       
-      if (!isAwake) {
+      if (!isAwakeRef.current) {
         if (detectWakeWord(transcript)) {
           setIsAwake(true)
           onWakeWordDetected?.()
@@ -155,9 +165,11 @@ export function useVoiceCommands({
       if (event.error !== "aborted" && event.error !== "no-speech") {
         console.error("Speech recognition error:", event.error)
       }
-      if (isHandsFreeMode && event.error !== "aborted") {
+      isListeningRef.current = false
+      onListeningChange(false)
+      if (isHandsFreeModeRef.current && event.error !== "aborted") {
         setTimeout(() => {
-          if (isHandsFreeMode && !isListeningRef.current) {
+          if (isHandsFreeModeRef.current && !isListeningRef.current) {
             startContinuousListening()
           }
         }, 1000)
@@ -167,9 +179,9 @@ export function useVoiceCommands({
     recognitionRef.current.onend = () => {
       isListeningRef.current = false
       onListeningChange(false)
-      if (isHandsFreeMode) {
+      if (isHandsFreeModeRef.current) {
         setTimeout(() => {
-          if (isHandsFreeMode) {
+          if (isHandsFreeModeRef.current) {
             startContinuousListening()
           }
         }, 500)
@@ -181,21 +193,23 @@ export function useVoiceCommands({
     } catch (e) {
       console.error("Failed to start recognition:", e)
     }
-  }, [enabled, isAwake, isHandsFreeMode, detectWakeWord, extractCommandAfterWakeWord, matchCommand, onCommand, onTranscript, onListeningChange, onWakeWordDetected, resetAwakeTimeout])
+  }, [enabled, detectWakeWord, extractCommandAfterWakeWord, matchCommand, onCommand, onTranscript, onListeningChange, onWakeWordDetected, resetAwakeTimeout])
 
   const toggleHandsFreeMode = useCallback(() => {
-    if (isHandsFreeMode) {
+    if (isHandsFreeModeRef.current) {
+      isHandsFreeModeRef.current = false
       setIsHandsFreeMode(false)
       setIsAwake(false)
       stopListening()
     } else {
+      isHandsFreeModeRef.current = true
       setIsHandsFreeMode(true)
       startContinuousListening()
     }
-  }, [isHandsFreeMode, stopListening, startContinuousListening])
+  }, [stopListening, startContinuousListening])
 
   useEffect(() => {
-    if (isHandsFreeMode && !isListeningRef.current) {
+    if (isHandsFreeModeRef.current && !isListeningRef.current) {
       startContinuousListening()
     }
   }, [isHandsFreeMode, startContinuousListening])
