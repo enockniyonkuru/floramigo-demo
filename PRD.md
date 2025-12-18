@@ -56,6 +56,8 @@ A smart plant companion that combines plant care intelligence, emotional wellnes
 ## Design Direction
 The design should feel like a modern greenhouse app - fresh, organic, and alive. Think botanical illustration meets clean digital product. Users should feel like they're entering a calm, green sanctuary.
 
+**Logo**: Custom Floramigo logo (`src/assets/images/Floramigo_Black_PNG.png`) featuring a stylized plant with three leaves emerging from an eye-shaped pot, with a friendly smile beneath the wordmark. Used in the header with a gentle floating animation.
+
 ## Color Selection
 - **Primary Color**: `oklch(0.55 0.15 145)` - Forest Green - Represents growth, nature, and plant vitality
 - **Secondary Colors**: `oklch(0.85 0.08 95)` - Warm Sand - Earthy, grounding, represents soil and natural materials

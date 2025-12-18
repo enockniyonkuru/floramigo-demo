@@ -8,6 +8,7 @@ import SensorsModule from "@/components/floramigo/SensorsModule"
 import WellnessModule from "@/components/floramigo/WellnessModule"
 import VisionModule from "@/components/floramigo/VisionModule"
 import { Plant as PlantType } from "@/lib/plants"
+import floramigoLogo from "@/assets/images/Floramigo_Black_PNG.png"
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("chat")
@@ -31,14 +32,13 @@ export default function App() {
   return (
     <div className="min-h-screen bg-background bg-leaf-pattern">
       <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center animate-float">
-            <Plant className="w-6 h-6 text-primary-foreground" weight="fill" />
-          </div>
-          <div>
-            <h1 className="font-display text-2xl font-semibold text-foreground">Floramigo</h1>
-            <p className="text-sm text-muted-foreground">Your smart plant companion</p>
-          </div>
+        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
+          <img 
+            src={floramigoLogo} 
+            alt="Floramigo" 
+            className="h-12 w-auto animate-float"
+          />
+          <p className="text-sm text-muted-foreground hidden sm:block">Your smart plant companion</p>
         </div>
       </header>
 
